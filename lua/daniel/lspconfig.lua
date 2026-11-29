@@ -62,6 +62,32 @@ if vim.lsp.config and vim.lsp.enable then
         root_markers = { 'package.json', '.git' },
     })
 
+    -- LaTeX build log in the quickfix list (<leader>le below). texlab reports
+    -- the compile log as diagnostics with source 'latex', mixed in with its
+    -- own lint hints (unused label, ...); list only the log ones, from every
+    -- file of the document.
+    local latex_qf_title = 'LaTeX build log'
+    local function latex_log_items()
+        local diags = vim.tbl_filter(function(d) return d.source == 'latex' end, vim.diagnostic.get(nil))
+        return vim.diagnostic.toqflist(diags)
+    end
+    -- texlab republishes diagnostics after every build, so refresh the list
+    -- whenever they change, as long as it is still the current quickfix list.
+    -- The timer batches the burst of per-file DiagnosticChanged events.
+    local latex_qf_timer = assert(vim.uv.new_timer())
+    vim.api.nvim_create_autocmd('DiagnosticChanged', {
+        group = vim.api.nvim_create_augroup('latex-build-log', { clear = true }),
+        callback = function()
+            latex_qf_timer:stop()
+            latex_qf_timer:start(200, 0, vim.schedule_wrap(function()
+                local qf = vim.fn.getqflist({ id = 0, title = 0, idx = 0 })
+                if qf.title ~= latex_qf_title then return end
+                local items = latex_log_items()
+                vim.fn.setqflist({}, 'r', { id = qf.id, items = items, idx = math.max(1, math.min(qf.idx, #items)) })
+            end))
+        end,
+    })
+
     -- Same texlab settings as the Zed config: build with latexmk on save,
     -- forward search in sioyek after each build, chktex on open/save.
     -- texlab does all of this server-side; the client only sends didSave.
@@ -84,6 +110,8 @@ if vim.lsp.config and vim.lsp.enable then
                     executable = 'sioyek',
                     args = {
                         '--reuse-window',
+                        -- Don't raise sioyek over the editor on every save.
+                        '--nofocus',
                         '--forward-search-file', '%f',
                         '--forward-search-line', '%l',
                         '%p',
@@ -118,6 +146,13 @@ if vim.lsp.config and vim.lsp.enable then
             end, { desc = 'Show the cursor position in sioyek' })
             vim.keymap.set('n', '<leader>lb', '<cmd>TexlabBuild<CR>', { buffer = bufnr, desc = 'LaTeX: build' })
             vim.keymap.set('n', '<leader>lf', '<cmd>TexlabForward<CR>', { buffer = bufnr, desc = 'LaTeX: forward search' })
+            vim.keymap.set('n', '<leader>le', function()
+                local items = latex_log_items()
+                vim.fn.setqflist({}, ' ', { title = latex_qf_title, items = items })
+                if #items == 0 then vim.notify('LaTeX build log: no errors or warnings') end
+                -- Opened even when empty: it fills in on the next build with issues.
+                vim.cmd('copen')
+            end, { buffer = bufnr, desc = 'LaTeX: build errors/warnings (auto-updates)' })
         end,
     })
 
