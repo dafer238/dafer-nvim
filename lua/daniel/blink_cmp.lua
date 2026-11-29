@@ -37,11 +37,9 @@ require('blink.cmp').setup({
         ghost_text = { enabled = false },
     },
     sources = {
+        -- tex: texlab (lsp) already completes \cite keys, labels, commands and
+        -- environments. Adding vimtex's omnifunc as an 'omni' source on top of
+        -- it listed every cite key twice.
         default = { 'lsp', 'path', 'snippets', 'buffer' },
-        -- vimtex's omnifunc completes \cite{} keys from the .bib files the
-        -- document loads, plus labels, packages and glossary entries.
-        per_filetype = {
-            tex = { inherit_defaults = true, 'omni' },
-        },
     },
 })
