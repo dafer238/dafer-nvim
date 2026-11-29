@@ -1,2 +1,3 @@
 lazy-lock.json
-spell/*.spl
+nvim-pack-lock.json
+spell/
