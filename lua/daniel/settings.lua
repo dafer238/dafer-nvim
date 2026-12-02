@@ -159,7 +159,7 @@ vim.api.nvim_create_autocmd("InsertLeave", {
         if vim.bo.modified and vim.bo.buftype == "" and vim.fn.expand("%:p") ~= "" and vim.bo.modifiable and not vim.bo.readonly then
             local ft = vim.bo.filetype
             local allowed_filetypes = { "python", "rust", "markdown", "go", "c", "cpp", "vim", "lua", "javascript",
-                "typescript", "json" }
+                "typescript", "json", "tex" }
 
             if vim.tbl_contains(allowed_filetypes, ft) then
                 vim.cmd("silent write") -- Auto-save
