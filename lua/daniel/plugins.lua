@@ -27,6 +27,8 @@ vim.pack.add({
     'https://github.com/rcarriga/nvim-dap-ui',
     -- Git integration
     'https://github.com/lewis6991/gitsigns.nvim',
+    -- Scrollbar with diagnostic/git/search marks
+    'https://github.com/lewis6991/satellite.nvim',
     -- LaTeX support
     'https://github.com/lervag/vimtex',
     -- UI Enhancements
@@ -50,6 +52,7 @@ require("daniel.mason")
 require("daniel.treesitter")
 require("daniel.blink_cmp") -- blink.cmp uses opts, configure separately
 require("gitsigns").setup()
+require("satellite").setup()
 require("nvim-autopairs").setup({ map_bs = false })
 require("daniel.multicursor").setup()
 require("daniel.fzf_lua")
